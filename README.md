@@ -1,531 +1,303 @@
-# Chuletilla de Bash
+# 🐧 SI-DAM — Chuleta Rápida de Bash (Bloques 1–5)
 
-*Resumen de los comandos y conceptos de la batería de ejercicios (bloques 1 a 5).*
+Apuntes resumidos de comandos Linux, scripting en Bash, bucles/contadores, gestión de usuarios/permisos, búsqueda de archivos y flujo de trabajo con Git.
 
-## 1. Navegación y consulta del sistema
+---
 
-| Comando | Qué hace | Ejemplo |
-|---|---|---|
-| `pwd` | Muestra dónde estás | `pwd` |
-| `ls` | Lista el contenido | `ls` |
-| `ls -a` | Incluye archivos ocultos (empiezan por `.`) | `ls -a` |
-| `ls -l` | Lista detallada: permisos, propietario, tamaño, fecha | `ls -l` |
-| `ls -la` | Detallada + ocultos | `ls -la` |
-| `man comando` | Manual del comando (salir con `q`) | `man ls` |
-| `clear` | Limpia la pantalla (también `Ctrl+L`) | `clear` |
-| `history` | Historial de comandos | `history` |
-| `tree` | Estructura en árbol (puede requerir instalarlo: `sudo apt install tree`) | `tree practica_bash` |
+## 📑 Índice
+1. [Crear y ejecutar scripts](#1-crear-y-ejecutar-scripts)
+2. [Bucles, aritmética y contadores](#2-bucles-aritmética-y-contadores)
+3. [Plantillas de ejercicios tipo (Ej. 15–24)](#3-plantillas-de-ejercicios-tipo-ej-1524)
+4. [Comandos del día a día](#4-comandos-del-día-a-día)
+5. [Usuarios, grupos y permisos (`chmod` / `chown`)](#5-usuarios-grupos-y-permisos-chmod--chown)
+6. [Errores típicos (Solución rápida)](#6-errores-típicos-solución-rápida)
+7. [Buscar, filtrar y tuberías (`|`)](#7-buscar-filtrar-y-tuberías-)
+8. [Día del examen: Git y Markdown](#8-día-del-examen-git-y-markdown)
 
-**Rutas**
+---
 
-- `~` = directorio personal (home). `.` = directorio actual. `..` = directorio padre.
-- **Absoluta**: empieza por `/` o `~` → `cd ~/practica_bash`
-- **Relativa**: parte de donde estás → `cd documentos/informes`
-- `cd` solo (o `cd ~`) → vuelve al home. `cd -` → vuelve al directorio anterior.
+## 1. Crear y ejecutar scripts
 
-**Atajos útiles:** `Tab` autocompleta · `↑`/`↓` recorre el historial · `Ctrl+C` cancela · `!!` repite el último comando.
+1. **Crear:** `nano script.sh` → primera línea obligatoria: `#!/bin/bash`
+2. **Guardar y salir:** `Ctrl+O`, `Enter`, `Ctrl+X` *(Cortar: `Ctrl+K` · Pegar: `Ctrl+U`)*
+3. **Permisos:** `chmod u+x script.sh`
+4. **Ejecutar:** `./script.sh arg1 arg2` *(o sin permisos: `bash script.sh`)*
 
-## 2. Directorios y archivos
+### Variables y parámetros
+* **Asignar:** `var="valor"` *(sin espacios alrededor del `=`)*.
+* **Usar:** `"$var"` *(comillas dobles sustituyen variables; simples `'...'` no)*.
+* **Valores con espacios:** pásalos entre comillas → `./script.sh "Ana María" 22`.
 
-### Crear estructura
-
-```bash
-mkdir practica_bash                      # un directorio
-mkdir -p documentos/texto documentos/informes   # -p crea también los padres
-mkdir documentos scripts copias temporal # varios a la vez
-touch apuntes.txt tareas.txt             # crea archivos vacíos (varios a la vez)
-```
-
-### Escribir y ver contenido
-
-```bash
-echo "Mi primera práctica" > apuntes.txt     # > SOBRESCRIBE el archivo
-echo "Otra línea" >> apuntes.txt             # >> AÑADE al final (no borra)
-echo "Fecha: $(date +%d/%m/%Y)" >> apuntes.txt   # $(...) inserta el resultado de un comando
-cat apuntes.txt                              # muestra el contenido
-nano tareas.txt                              # editor de texto
-```
-
-**Atención:** `>` borra lo anterior, `>>` conserva. Es el error más típico del ejercicio 6.
-
-### Nano: teclas básicas
-
-| Acción | Teclas |
-|---|---|
-| Guardar | `Ctrl+O` y luego `Enter` |
-| Salir | `Ctrl+X` |
-| Cortar línea / pegar | `Ctrl+K` / `Ctrl+U` |
-| Buscar | `Ctrl+W` |
-
-### Copiar, mover, renombrar, borrar
-
-```bash
-cp origen destino          # copiar (el original se conserva)
-cp apuntes.txt ../../copias/
-mv origen destino          # MOVER (el original desaparece de su sitio)
-mv lectura.txt lectura_final.txt   # mv también RENOMBRA
-rm archivo                 # borra un archivo
-rm archivo1 archivo2       # borra varios
-rmdir directorio           # borra SOLO directorios vacíos
-```
-
-- `rmdir` falla con *"Directory not empty"* si el directorio contiene algo: hay que borrar antes su contenido (`rm`) y luego el directorio.
-- `rm -r directorio` borra un directorio con todo su contenido. **Cuidado**: no pide confirmación y no se puede deshacer. Úsalo solo en lo que hayas creado tú.
-- **Copiar vs mover:** `cp` deja dos archivos independientes (modificar uno no cambia el otro); `mv` solo cambia el archivo de sitio.
-
-## 3. Permisos
-
-Salida de `ls -l`:
-
-```
--rwxr-xr--  1 usuario grupo  120 nov 2 10:00 prueba.sh
-│└┬┘└┬┘└┬┘
-│ │  │  └─ otros
-│ │  └──── grupo
-│ └─────── propietario (u)
-└───────── tipo: - archivo, d directorio
-```
-
-| Letra | Significado | Valor |
-|---|---|---|
-| `r` | lectura | 4 |
-| `w` | escritura | 2 |
-| `x` | ejecución | 1 |
-| `-` | sin permiso | 0 |
-
-La cifra de cada grupo es la **suma** de sus valores: `rwx`=7, `r-x`=5, `r--`=4, `rw-`=6.
-
-### chmod simbólico
-
-```bash
-chmod u+x prueba.sh      # u=propietario, g=grupo, o=otros, a=todos
-chmod g-w prueba.sh      # + añade, - quita, = fija
-chmod o+r prueba.sh
-chmod u=rwx,g=rx,o=r prueba.sh
-```
-
-### chmod numérico
-
-```bash
-chmod 754 prueba.sh      # rwx r-x r--
-chmod 644 archivo.txt    # rw- r-- r--  (permisos típicos de un archivo nuevo)
-chmod 755 script.sh      # rwx r-x r-x
-```
-
-**Resultado del ejercicio 13:** `rwxr-xr--` = `754`.
-
-Un archivo nuevo suele crearse con `rw-r--r--` (644): sin permiso de ejecución. Por eso hay que hacer `chmod u+x` antes de lanzar un script con `./`.
-
-## 4. Scripts: estructura básica
-
-```bash
-#!/bin/bash
-# Comentario: describe qué hace el script
-echo "Hola"
-```
-
-1. Crear con `nano saludo.sh`.
-2. Dar permiso: `chmod u+x saludo.sh`.
-3. Ejecutar: `./saludo.sh` (el `./` indica "en este directorio").
-
-También se puede ejecutar sin permiso con `bash saludo.sh`.
-
-### Variables
-
-```bash
-nombre="Martín"              # SIN espacios alrededor del =
-curso="DAM"
-echo "Soy $nombre y estudio $curso"   # $ para usar el valor
-echo "Soy ${nombre}Gorlat"            # llaves si va pegado a otro texto
-```
-
-- Comillas dobles `" "`: expanden variables. Comillas simples `' '`: texto literal (`'$nombre'` imprime `$nombre`).
-- **Error típico:** `nombre = "Martín"` (con espacios) **no funciona**.
-
-### Parámetros
-
-| Variable | Significado |
-|---|---|
+| Símbolo | Contiene |
+| :--- | :--- |
 | `$0` | Nombre del script |
-| `$1`, `$2`, ... | Primer, segundo... parámetro |
-| `$#` | Número de parámetros recibidos |
+| `$1`, `$2`... | Cada parámetro por orden |
+| `$#` | Número total de parámetros |
 | `$@` | Todos los parámetros |
 
-```bash
-#!/bin/bash
-echo "Hola $1, tienes $2 años"
-```
-
-```bash
-./presentacion.sh Ana 20
-./presentacion.sh "Luis Pérez" 35     # comillas si el valor lleva espacios
-```
-
-## 5. Condicionales
-
-### Estructura
+### Condicional `if` y operadores
 
 ```bash
 if [ condición ]; then
-    comandos
-elif [ otra_condición ]; then
-    comandos
+    ...
+elif [ otra ]; then
+    ...
 else
-    comandos
+    ...
 fi
 ```
 
-**Los espacios dentro de `[ ]` son obligatorios:** `[ "$1" -gt 5 ]` ✔ · `["$1" -gt 5]` ✘
+> **Regla de oro:** deja espacio después de `[` y antes de `]`, y pon las variables siempre entre comillas (`"$1"`). Usa `exit 1` para error y `exit 0` para éxito (pon las comprobaciones de error primero).
 
-### Comparación de números
+| Tipo | Operadores |
+| :--- | :--- |
+| **Números** | `-eq` (`=`) · `-ne` (`≠`) · `-gt` (`>`) · `-lt` (`<`) · `-ge` (`≥`) · `-le` (`≤`) |
+| **Archivos** | `-e` (existe) · `-f` (archivo normal) · `-d` (directorio) · `-r` (lectura) · `-w` (escritura) · `-x` (ejecución) |
+| **Textos** | `=` (igual) · `!=` (distinto) · `-z "$x"` (vacío) · `-n "$x"` (no vacío) |
+| **Lógica** | `!` (negación: `[ ! -d "$1" ]`) · `&&` (Y) · `||` (O) |
 
-| Operador | Significa |
-|---|---|
-| `-eq` | igual (=) |
-| `-ne` | distinto (≠) |
-| `-gt` | mayor que (>) |
-| `-lt` | menor que (<) |
-| `-ge` | mayor o igual (≥) |
-| `-le` | menor o igual (≤) |
+---
 
-### Comparación de textos
+## 2. Bucles, aritmética y contadores
 
-| Operador | Significa |
-|---|---|
-| `=` | iguales |
-| `!=` | distintos |
-| `-z "$x"` | cadena vacía |
-| `-n "$x"` | cadena no vacía |
+### Operaciones matemáticas (`$(( ... ))`)
+En Bash no puedes hacer `contador = contador + 1` directamente; debes usar **doble paréntesis**:
+* **Sumar 1 (incrementar):** `contador=$((contador + 1))` o `((contador++))`
+* **Restar 1 (decrementar):** `contador=$((contador - 1))` o `((contador--))`
+* **Otras operaciones:** `suma=$((a + b))` · `resto=$((a % b))`
 
-### Pruebas sobre archivos
-
-| Prueba | Es verdadera si... |
-|---|---|
-| `-e ruta` | la ruta existe (sea lo que sea) |
-| `-f ruta` | existe y es un **archivo normal** |
-| `-d ruta` | existe y es un **directorio** |
-| `-r ruta` | tiene permiso de **lectura** para quien ejecuta |
-| `-w ruta` | tiene permiso de **escritura** para quien ejecuta |
-| `-x ruta` | tiene permiso de **ejecución** para quien ejecuta |
-
-Negación con `!`: `[ ! -d "$1" ]` = "no es un directorio".
-
-Combinar condiciones: `[ -f "$1" ] && [ -r "$1" ]` (y) · `[ "$a" -eq 1 ] || [ "$a" -eq 2 ]` (o).
-
-### Buenas prácticas
-
-- **Pon siempre las variables entre comillas**: `"$1"`. Evita fallos con espacios o parámetros vacíos.
-- Comprueba primero los **errores** (`$#` incorrecto, ruta inexistente) y termina con `exit 1`.
-- Termina con `exit 0` si todo ha ido bien.
-
-## 6. Plantillas para los ejercicios de scripts
-
-### Ej. 17: comprobar número de parámetros
-
+### Contador de elementos con bucle `for` *(ej. contar archivos en una carpeta)*
 ```bash
 #!/bin/bash
-if [ "$#" -eq 2 ]; then
-    echo "Parámetros recibidos: $1 y $2"
-else
-    echo "Uso: $0 <parametro1> <parametro2>"
-    exit 1
-fi
-```
+contador=0
 
-### Ej. 18: comparar dos números
-
-```bash
-#!/bin/bash
-if [ "$1" -gt "$2" ]; then
-    echo "$1 es mayor que $2"
-elif [ "$1" -lt "$2" ]; then
-    echo "$1 es menor que $2"
-else
-    echo "$1 y $2 son iguales"
-fi
-```
-
-Pruebas: `./comparar.sh 5 3`, `3 5`, `4 4`, `-2 1`, `0 0`.
-
-### Ej. 19: ¿archivo, directorio o nada?
-
-```bash
-#!/bin/bash
-if [ -f "$1" ]; then
-    echo "$1 es un archivo"
-elif [ -d "$1" ]; then
-    echo "$1 es un directorio"
-else
-    echo "$1 no existe"
-fi
-```
-
-### Ej. 20: positivo, negativo o cero
-
-```bash
-#!/bin/bash
-if [ "$1" -gt 0 ]; then
-    echo "Positivo"
-elif [ "$1" -lt 0 ]; then
-    echo "Negativo"
-else
-    echo "Cero"
-fi
-```
-
-### Ej. 21: añadir texto a un archivo si existe
-
-```bash
-#!/bin/bash
-if [ -f "$1" ]; then
-    echo "$2" >> "$1"
-    echo "Texto añadido a $1"
-else
-    echo "Error: $1 no existe"
-    exit 1
-fi
-```
-
-### Ej. 22: ¿tiene permiso de ejecución?
-
-```bash
-#!/bin/bash
-if [ ! -e "$1" ]; then
-    echo "Error: la ruta no existe"
-    exit 1
-elif [ -x "$1" ]; then
-    echo "$1 tiene permiso de ejecución"
-else
-    echo "$1 NO tiene permiso de ejecución"
-fi
-```
-
-### Ej. 23: copia de seguridad
-
-```bash
-#!/bin/bash
-if [ "$#" -ne 2 ]; then
-    echo "Uso: $0 <archivo_origen> <directorio_destino>"
-    exit 1
-elif [ ! -f "$1" ]; then
-    echo "Error: $1 no existe o no es un archivo normal"
-    exit 1
-elif [ ! -d "$2" ]; then
-    echo "Error: el directorio $2 no existe"
-    exit 1
-else
-    cp "$1" "$2"
-    echo "Copia realizada: $1 -> $2"
-fi
-```
-
-### Ej. 24: organizador
-
-```bash
-#!/bin/bash
-if [ "$#" -lt 2 ]; then
-    echo "Uso: $0 <origen> <destino> [archivo_a_copiar]"
-    exit 1
-fi
-
-origen="$1"
-destino="$2"
-archivo="$3"
-
-if [ ! -d "$origen" ]; then
-    echo "Error: el origen $origen no existe"; exit 1
-elif [ ! -d "$destino" ]; then
-    echo "Error: el destino $destino no existe"; exit 1
-fi
-
-echo "Archivos en $origen:"
-ls "$origen"
-
-if [ -n "$archivo" ]; then
-    if [ -f "$origen/$archivo" ]; then
-        cp "$origen/$archivo" "$destino"
-        echo "Copiado $archivo a $destino"
-    else
-        echo "Error: $archivo no existe en $origen"
-        exit 1
+for elemento in "$1"/*; do
+    if [ -f "$elemento" ]; then
+        contador=$((contador + 1))
     fi
+done
+
+echo "Total de archivos encontrados: $contador"
+```
+> **Truco:** si quieres contar lo que te pasan por parámetros, usa `for param in "$@"; do ... done`.
+
+### Cuenta adelante y cuenta atrás con bucle `while`
+```bash
+#!/bin/bash
+# Cuenta adelante desde 1 hasta $1
+i=1
+while [ "$i" -le "$1" ]; do
+    echo "Número: $i"
+    i=$((i + 1))
+done
+
+# Cuenta atrás desde $1 hasta 1
+i="$1"
+while [ "$i" -ge 1 ]; do
+    echo "Quedan: $i"
+    i=$((i - 1))
+done
+```
+
+---
+
+## 3. Plantillas de ejercicios tipo (Ej. 15–24)
+
+### Validar parámetros y rutas *(base para Ej. 17, 21, 22 y 23)*
+```bash
+#!/bin/bash
+if [ "$#" -ne 2 ]; then echo "Uso: $0 <arg1> <arg2>"; exit 1; fi
+if [ ! -f "$1" ]; then echo "Error: $1 no es un archivo"; exit 1; fi
+if [ ! -d "$2" ]; then echo "Error: $2 no es un directorio"; exit 1; fi
+```
+
+### Comparar números y signo *(Ej. 18 y 20)*
+```bash
+if [ "$1" -eq "$2" ]; then
+    echo "Son iguales"
+elif [ "$1" -gt "$2" ]; then
+    echo "$1 es mayor"
 else
-    echo "No se ha indicado archivo a copiar. Solo se ha mostrado el listado."
+    echo "$1 es menor"
 fi
 ```
 
-## 7. Errores típicos
-
-| Síntoma | Causa probable | Solución |
-|---|---|---|
-| `Permission denied` al ejecutar `./script.sh` | Falta permiso de ejecución | `chmod u+x script.sh` |
-| `command not found` | Falta `./` o la ruta | `./script.sh` |
-| `[: missing ]` o `[: =: unary operator expected` | Faltan espacios en `[ ]` o comillas en `"$1"` | `[ "$1" -eq 5 ]` |
-| `integer expression expected` | Comparas con `-eq/-gt` algo que no es un número | Revisa el parámetro |
-| `nombre: command not found` | Espacios alrededor de `=` en una variable | `nombre="Ana"` |
-| `rmdir: Directory not empty` | El directorio tiene contenido | Borra antes el contenido |
-| El archivo se queda vacío | Usaste `>` en vez de `>>` | `>>` para añadir |
-| `No such file or directory` | Ruta mal escrita o relativa desde otro sitio | Comprueba con `pwd` y `ls` |
-| `bad interpreter` / `^M` | Archivo con saltos de línea de Windows | `sed -i 's/\r$//' script.sh` |
-
-## 8. Resumen de una línea
-
-- Ver: `ls -la` · `cat` · `tree` · `man` · `history`
-- Crear: `mkdir -p` · `touch` · `echo >>` · `nano`
-- Mover/copiar/borrar: `mv` · `cp` · `rm` · `rmdir`
-- Permisos: `chmod u+x` · `chmod 754` · `ls -l`
-- Scripts: `#!/bin/bash` · `$1 $2 $#` · `if [ ] then elif else fi` · `-f -d -e -x`
-
-## 9. find, grep, wc, head y tail
-
-### find: buscar archivos por nombre o tipo
-
+### Tipo de ruta y permiso de ejecución *(Ej. 19 y 22)*
 ```bash
-find ruta -type f                 # todos los archivos normales
-find ruta -type d                 # todos los directorios
-find ruta -name "*.txt"           # nombre que termina en .txt
-find ruta -iname "*.txt"          # igual, ignorando mayúsculas
-find . -type f -name "*.sh"       # combinar condiciones
+if [ -d "$1" ]; then
+    echo "Directorio existente"
+elif [ -f "$1" ]; then
+    echo "Archivo existente"
+else
+    echo "No existe"
+fi
+
+# Comprobar ejecución:
+if [ -x "$1" ]; then echo "Ejecutable"; fi
 ```
 
-- Estructura: `find <dónde buscar> <condiciones>`. `.` = el directorio actual.
-- **Pon el patrón entre comillas** (`"*.txt"`), si no la shell puede expandir el `*` antes de tiempo.
-- `-type f` = archivos normales, `-type d` = directorios.
-
-### grep: buscar texto dentro de archivos
-
+### Añadir texto y copiar archivos *(Ej. 21, 23 y 24)*
 ```bash
-grep "Linux" linux.txt            # líneas que contienen Linux
-grep -i "bash" archivo.txt        # ignora mayúsculas y minúsculas
-grep -n "Linux" linux.txt         # muestra el número de línea
-grep -c "Linux" linux.txt         # cuenta las líneas que coinciden
-grep -v "Linux" linux.txt         # líneas que NO contienen Linux
-grep -r "bash" carpeta/           # busca en todos los archivos de la carpeta
-grep -ri "bash" carpeta/          # recursivo e ignorando mayúsculas
+echo "$2" >> "$1"          # Añade al final (comprobar antes -f "$1")
+cp "$1" "$2" && echo "OK"  # Copia archivo $1 en directorio $2
+
+# Parámetro opcional $3 (Ej. 24):
+if [ -n "$3" ] && [ -f "$1/$3" ]; then
+    cp "$1/$3" "$2"
+fi
 ```
 
-| Opción | Significado |
-|---|---|
-| `-i` | ignorar mayúsculas/minúsculas |
-| `-n` | mostrar número de línea |
-| `-c` | contar líneas con coincidencia |
-| `-v` | invertir (líneas sin la palabra) |
-| `-r` | recursivo (entra en subdirectorios) |
-| `-w` | palabra completa |
+---
 
-### wc, head y tail: contar y recortar
+## 4. Comandos del día a día
 
+* **Navegar y ver:**
+  * `pwd` → ruta actual
+  * `ls -la` → lista archivos (incluidos ocultos) con detalles
+  * `cat archivo` → muestra el contenido
+  * `tree` → estructura en árbol *(instalar con `sudo apt install tree`)*
+  * `man comando` → manual *(salir con `q`)*
+  * `history` → historial de comandos · `clear` (`Ctrl+L`) → limpiar pantalla
+* **Moverse:**
+  * `cd carpeta` (entrar) · `cd ..` (subir) · `cd` o `cd ~` (ir al home) · `cd -` (volver al anterior)
+* **Crear y escribir:**
+  * `mkdir -p ruta/subruta` → crea directorios y sus padres
+  * `touch a.txt b.txt` → crea archivos vacíos
+  * `echo "texto" > f.txt` → crea o **sobrescribe**
+  * `echo "texto" >> f.txt` → **añade** al final
+  * `$(comando)` → inserta resultado de comando *(ej. `echo "Hoy es $(date)" >> f.txt`)*
+* **Copiar, mover y borrar:**
+  * `cp origen destino` → copia *(quedan 2 archivos independientes)*
+  * `mv origen destino` → mueve o renombra *(solo queda 1 archivo)*
+  * `rm archivo` → borra archivo *(sin papelera)*
+  * `rmdir carpeta` → borra directorio **vacío**
+  * `rm -r carpeta` → borra directorio **con todo su contenido** *(¡cuidado!)*
+
+---
+
+## 5. Usuarios, grupos y permisos (`chmod` / `chown`)
+
+### Gestión de usuarios *(requiere `sudo`)*
+* **Crear usuario:**
+  * `sudo adduser usuario` → interactivo, crea `/home/usuario` y pide contraseña *(recomendado en Ubuntu/Debian)*.
+  * `sudo useradd -m -s /bin/bash usuario` → manual (`-m` crea `/home`, `-s` asigna shell).
+* **Contraseña y estado:** `sudo passwd usuario` *(cambiar contraseña)* · `sudo passwd -l usuario` *(bloquear)* · `sudo passwd -u usuario` *(desbloquear)*.
+* **Modificar usuario (`usermod`):**
+  * `sudo usermod -aG grupo usuario` → **añade** el usuario a un grupo secundario *(¡no olvides `-a` o perderá los demás grupos!)*.
+  * `sudo usermod -g grupo usuario` → cambia su **grupo principal**.
+  * `sudo usermod -l nuevo_nombre usuario` → cambia el nombre de login.
+* **Eliminar usuario:**
+  * `sudo deluser usuario` o `sudo userdel usuario` → borra solo el usuario.
+  * `sudo deluser --remove-home usuario` o `sudo userdel -r usuario` → borra usuario **y su carpeta `/home`**.
+
+### Gestión de grupos *(requiere `sudo`)*
+* **Crear grupo:** `sudo groupadd nombre_grupo` *(o `sudo addgroup nombre_grupo`)*.
+* **Añadir / quitar miembro:** `sudo gpasswd -a usuario grupo` *(añadir)* · `sudo gpasswd -d usuario grupo` *(quitar)*.
+* **Administrador («jefe») de grupo:**
+  * `sudo gpasswd -A usuario grupo` → nombra administrador del grupo *(permite al usuario ejecutar `gpasswd -a` y `gpasswd -d` en ese grupo **sin necesitar `sudo`**; acepta varios separados por comas: `u1,u2`)*.
+* **Renombrar / borrar grupo:** `sudo groupmod -n nuevo viejo` · `sudo groupdel nombre_grupo` *(falla si es el grupo principal de algún usuario)*.
+
+### Consultar información y archivos clave
+* **Comandos rápidos:** `whoami` *(mi usuario)* · `id usuario` *(UID, GID y grupos)* · `groups usuario` *(grupos del usuario)* · `su - usuario` *(cambiar de sesión de usuario)*.
+* **Archivos del sistema:**
+  * `/etc/passwd` → lista de usuarios (`nombre:x:UID:GID:info:home:shell`).
+  * `/etc/shadow` → contraseñas cifradas *(solo lectura `root`)*.
+  * `/etc/group` → lista de grupos y sus miembros.
+  * `/etc/gshadow` → contraseñas y administradores de grupo *(solo lectura `root`)*.
+
+### Permisos (`chmod`) y propietario (`chown`)
+
+```text
+-rwxr-xr--
+│└┬┘└┬┘└┬┘
+│ │  │  └─ otros (o)
+│ │  └──── grupo (g)
+│ └─────── propietario (u)
+└───────── tipo (- archivo, d directorio)
+```
+
+**Valores:** `r` = 4 · `w` = 2 · `x` = 1 · `-` = 0 *(se suman por bloque)*.
+
+* **Modo numérico:**
+  * `chmod 754 f.sh` → `rwxr-xr--`
+  * `chmod 755 f.sh` → `rwxr-xr-x`
+  * `chmod 644 f.txt` → `rw-r--r--`
+* **Modo simbólico:**
+  * `chmod u+x f.sh` · `chmod g-w f.sh` · `chmod o+r f.sh` · `chmod u=rwx,g=rx,o=r f.sh`
+* **Cambiar dueño y grupo (`chown` / `chgrp`):**
+  * `sudo chown usuario archivo` → cambia el propietario.
+  * `sudo chown usuario:grupo archivo` → cambia propietario **y grupo** a la vez *(añade `-R` para carpetas recursivas)*.
+  * `sudo chgrp grupo archivo` → cambia solo el grupo.
+
+---
+
+## 6. Errores típicos (Solución rápida)
+
+| Error / Síntoma | Causa | Solución |
+| :--- | :--- | :--- |
+| `Permission denied` | Falta permiso `x` o privilegios `root` | `chmod u+x script.sh` o usa `sudo` |
+| `command not found` | Olvidaste `./` al ejecutar | `./script.sh` |
+| `[: missing ]` | Faltan espacios dentro de `[ ]` | `[ "$1" -eq 3 ]` |
+| `unary operator expected` | Variable vacía sin comillas | `"$1"` |
+| `integer expression expected` | Comparas texto con `-eq`/`-gt` | Revisa el dato pasado |
+| `var: command not found` | Espacios alrededor del `=` | `var=valor` |
+| `Directory not empty` | `rmdir` en carpeta con archivos | Vacíala o usa `rm -r` |
+| El archivo pierde contenido | Usaste `>` en vez de `>>` | Usa `>>` para añadir |
+| Usuario pierde sus grupos | Usaste `usermod -G` sin `-a` | Usa siempre `usermod -aG grupo usuario` |
+
+---
+
+## 7. Buscar, filtrar y tuberías (`|`)
+
+* **`find` (buscar archivos):**
+  * `find . -type f` → solo archivos normales
+  * `find . -type d` → solo directorios
+  * `find . -name "*.txt"` → nombre acabado en `.txt` *(sensible a mayúsculas)*
+  * `find . -iname "*.txt"` → ignora mayúsculas/minúsculas
+* **`grep` (buscar texto):**
+  * `grep "palabra" archivo` → líneas que coinciden
+  * Opciones: `-i` (ignorar mayúsculas) · `-n` (nº de línea) · `-c` (contar líneas) · `-v` (invertir: las que **NO** coinciden) · `-r` (recursivo en carpeta)
+* **Contar y recortar:**
+  * `wc -l archivo` → nº de líneas *(solo el número: `wc -l < archivo`)*
+  * `head -n 3 archivo` → 3 primeras líneas · `tail -n 3 archivo` → 3 últimas
+* **Tuberías (`|`):**
+  ```bash
+  grep -i "bash" notas.txt | wc -l    # Cuántas líneas mencionan bash
+  find . -name "*.txt" | wc -l        # Cuántos archivos .txt hay
+  ```
+
+---
+
+## 8. Día del examen: Git y Markdown
+
+### Checklist rápido
+1. Ejecuta el script de inicialización (`./inicializar_escenario1.sh` o `2`).
+2. Crea la estructura exacta de golpe:
+   ```bash
+   mkdir -p examen-bash/ejercicio{1,2,3,4}
+   touch examen-bash/ejercicio{1,2}/comandos.md examen-bash/ejercicio{3,4}/pruebas.md
+   touch examen-bash/ejercicio3/comprobar.sh examen-bash/ejercicio4/inventario.sh
+   chmod +x examen-bash/ejercicio3/comprobar.sh examen-bash/ejercicio4/inventario.sh
+   tree examen-bash
+   ```
+3. Prueba cada script con casos válidos, errores y sin parámetros.
+4. Haz `add`, `commit` y `push` tras **cada ejercicio** y comprueba en GitHub que todo se ha subido antes de cambiar de escenario *(al cambiar se pierden los archivos)*.
+
+### Git esencial
 ```bash
-wc -l bash.txt          # número de líneas (muestra también el nombre)
-wc -l < bash.txt        # solo el número
-head -n 1 bash.txt      # primera línea
-tail -n 1 bash.txt      # última línea
-head -n 5 bash.txt      # primeras 5 líneas
-tail -n 5 bash.txt      # últimas 5 líneas
+# Identificarse (una vez por entorno)
+git config --global user.name "Tu Nombre"
+git config --global user.email "tu@email.com"
+
+# Flujo habitual
+git clone <url-del-repo>
+git status
+git add .
+git commit -m "Ejercicio X completado"
+git push
 ```
+> **Nota:** GitHub requiere un **Personal Access Token (PAT)** en lugar de contraseña para hacer `git push`.
 
-- Un archivo vacío (`touch vacio.txt`) da `0` con `wc -l vacio.txt`.
-- `wc -l` cuenta saltos de línea: si la última línea no termina en Enter, no la cuenta.
-
-### Qué comando va con cada tipo de pregunta
-
-| Si el enunciado dice... | Usa |
-|---|---|
-| «muestra todos los archivos normales de X» | `find X -type f` |
-| «archivos cuyo nombre termine en .txt» | `find . -name "*.txt"` |
-| «líneas que contienen la palabra Linux en linux.txt» | `grep "Linux" linux.txt` |
-| «ignorando mayúsculas y minúsculas» | `grep -i "bash" archivo` |
-| «cuenta cuántas líneas tiene» | `wc -l archivo` |
-| «primera línea» | `head -n 1 archivo` |
-| «última línea» | `tail -n 1 archivo` |
-| «archivo vacío, cuántas líneas» | `wc -l vacio.txt` (da 0) |
-
-**Tuberías (`|`):** la salida de un comando entra en el siguiente. Ej.: `grep -i "bash" archivo.txt | wc -l` cuenta cuántas líneas contienen bash.
-
-## 10. Examen: Killercoda, Git y entrega
-
-### Cómo funciona la prueba
-
-- Dos escenarios en Killercoda, cada uno en una sesión distinta (~30 min y ~60 min).
-- **Al cambiar de escenario se pierden los archivos.** Antes de salir, guarda y sube el trabajo al repositorio.
-- Antes de empezar cada escenario hay que ejecutar su script de inicialización (`inicializar_escenario1.sh` / `inicializar_escenario2.sh`).
-- Para ejecutar un script en Killercoda: **crear** el archivo → **editarlo** (`nano`) → **permisos** (`chmod +x nombre.sh`) → **ejecutar** (`./nombre.sh`).
-
-### Estructura que hay que crear en el repositorio
-
-```
-examen-bash/
-├── ejercicio1/
-│   └── comandos.md
-├── ejercicio2/
-│   └── comandos.md
-├── ejercicio3/
-│   ├── comprobar.sh
-│   └── pruebas.md
-└── ejercicio4/
-    ├── inventario.sh
-    └── pruebas.md
-```
-
-```bash
-mkdir -p examen-bash/ejercicio{1,2,3,4}      # {1,2,3,4} crea las cuatro carpetas
-touch examen-bash/ejercicio1/comandos.md examen-bash/ejercicio2/comandos.md
-touch examen-bash/ejercicio3/comprobar.sh examen-bash/ejercicio3/pruebas.md
-touch examen-bash/ejercicio4/inventario.sh examen-bash/ejercicio4/pruebas.md
-chmod +x examen-bash/ejercicio3/comprobar.sh examen-bash/ejercicio4/inventario.sh
-tree examen-bash                              # comprobar el resultado
-```
-
-### Git: lo mínimo para entregar
-
-```bash
-git config --global user.name "Tu Nombre"      # una sola vez por máquina
-git config --global user.email "tu@correo.com"
-git clone <url-del-repositorio>                # descargar tu repo (solo la primera vez)
-cd nombre-del-repo
-git status                                     # qué ha cambiado
-git add .                                      # preparar todos los cambios
-git commit -m "Ejercicio 1 terminado"          # guardar una versión con mensaje
-git push                                       # subir a GitHub
-git pull                                       # bajar cambios de GitHub
-git log --oneline                              # historial resumido
-```
-
-- Orden de siempre: **`add` → `commit` → `push`**. Si falta alguno, el trabajo no llega a GitHub.
-- `git status` antes y después: te dice qué falta por subir.
-- Haz `commit` y `push` **al terminar cada ejercicio**, no solo al final, para no perder nada si se cierra la sesión.
-- GitHub no admite la contraseña de la cuenta en `git push`: se usa un *token de acceso personal* o una clave SSH. Prepáralo antes del examen y comprueba que puedes hacer `push` desde Killercoda.
-
-### Documentar en Markdown (`comandos.md`, `pruebas.md`)
-
-````markdown
-# Ejercicio 1
-
-## Apartado 1: listar archivos ocultos
-
-```bash
-ls -a
-```
-
-Resultado: se muestran también los archivos que empiezan por punto.
-````
-
-| Sintaxis | Resultado |
-|---|---|
-| `# Título` / `## Subtítulo` | encabezados |
-| `` `texto` `` | código dentro de una frase |
-| Tres acentos graves + `bash` ... tres acentos graves | bloque de código |
-| `- elemento` | lista |
-| `**negrita**` | negrita |
-
-- En `comandos.md`: pon el enunciado, el comando usado y una línea explicando qué hace.
-- En `pruebas.md`: pon cada prueba (qué ejecutaste y qué salida obtuviste). Pega la salida real de la terminal.
-
-### Checklist antes de dar por terminado un escenario
-
-- Script de inicialización ejecutado al empezar.
-- Estructura `examen-bash/` creada con los nombres exactos.
-- Scripts con `#!/bin/bash` y permiso `chmod +x`.
-- Scripts probados con varios casos (correctos, errores, sin parámetros).
-- `comandos.md` y `pruebas.md` rellenados.
-- `git add .`, `git commit`, `git push` hechos y comprobados en GitHub.
+### Formato de entregas `.md`
+* **`comandos.md`:** cada apartado con su comando y una breve explicación de qué hace.
+* **`pruebas.md`:** cada prueba ejecutada junto con la salida real copiada de la terminal.
