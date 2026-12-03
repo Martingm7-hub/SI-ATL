@@ -13,6 +13,7 @@ Apuntes resumidos de comandos Linux, scripting en Bash, bucles/contadores, gesti
 6. [Errores típicos (Solución rápida)](#6-errores-típicos-solución-rápida)
 7. [Buscar, filtrar y tuberías (`|`)](#7-buscar-filtrar-y-tuberías-)
 8. [Día del examen: Git y Markdown](#8-día-del-examen-git-y-markdown)
+9. [Práctica Tech Solutions: usuarios, grupos y permisos](#9-práctica-tech-solutions-usuarios-grupos-y-permisos)
 
 ---
 
@@ -301,3 +302,151 @@ git push
 ### Formato de entregas `.md`
 * **`comandos.md`:** cada apartado con su comando y una breve explicación de qué hace.
 * **`pruebas.md`:** cada prueba ejecutada junto con la salida real copiada de la terminal.
+
+---
+
+## 9. Práctica Tech Solutions: usuarios, grupos y permisos
+
+**Alumno:** Martín Gorlat Mata · **Ciclo:** DAM
+
+### 9.1 Objetivo
+Crear en Linux la estructura de la empresa Tech Solutions con sus usuarios, grupos, carpetas y permisos, comprobar que funciona y resolver tres incidencias **sin modificar la estructura de directorios**. Comandos empleados: `groupadd`, `useradd`, `chmod`, `chown`, `usermod` y `sudo su` para las pruebas. Todo se deja en un script para poder recrearlo rápidamente.
+
+### 9.2 Usuarios y grupos
+
+| Usuario | Grupo (departamento) | Jefe de departamento |
+| :--- | :--- | :--- |
+| `ana` | desarrollo | Sí |
+| `carlos` | desarrollo | No |
+| `lucia` | diseno | Sí |
+| `pablo` | diseno | No |
+| `marta` | administracion | Sí |
+
+Se crean tres grupos (`desarrollo`, `diseno`, `administracion`). Cada usuario se crea con `-m` (crea `/home`) y `-g` (lo añade directamente a su grupo). Los nombres no llevan tildes ni eñes.
+
+### 9.3 Estructura de directorios
+
+```text
+/techsolutions
+├── normas.txt
+├── desarrollo/
+│   └── informe.txt
+├── diseno/
+│   └── informe.txt
+├── administracion/
+│   └── informe.txt
+└── compartido/
+    └── informe.txt
+```
+
+### 9.4 Propietarios y permisos
+
+| Elemento | Propietario:grupo | Permisos | Motivo |
+| :--- | :--- | :--- | :--- |
+| `/techsolutions` | `root:root` | 755 | Todos pueden entrar a la carpeta raíz. |
+| `desarrollo/` | `ana:desarrollo` | 770 | Propietario todo; grupo entra, consulta, crea y modifica; resto nada. |
+| `diseno/` | `lucia:diseno` | 770 | Igual, con el jefe de diseño. |
+| `administracion/` | `marta:administracion` | 770 | Igual, con el jefe de administración. |
+| `compartido/` | `root:root` | 755 | Todos entran y consultan; solo root crea o elimina. |
+| `normas.txt` | `root:root` | 644 | Todos leen; solo el propietario modifica; nadie ejecuta. |
+| `informe.txt` (departamentos) | jefe:grupo del departamento | 640 | Propietario lee y modifica; grupo solo lee; resto nada. |
+| `compartido/informe.txt` | `root:root` | 644 | Debe poder consultarlo cualquier usuario (carpeta compartida). |
+
+### 9.5 Script de creación
+
+```bash
+#!/bin/bash
+# Ejecutar como root: sudo bash techsolutions.sh
+
+# --- Grupos ---
+groupadd desarrollo
+groupadd diseno
+groupadd administracion
+
+# --- Usuarios (-m crea /home, -g asigna el grupo) ---
+useradd -m -g desarrollo ana
+useradd -m -g desarrollo carlos
+useradd -m -g diseno lucia
+useradd -m -g diseno pablo
+useradd -m -g administracion marta
+
+# --- Estructura de directorios ---
+mkdir -p /techsolutions/{desarrollo,diseno,administracion,compartido}
+
+# --- Contenido de los ficheros ---
+cd /techsolutions
+echo "Todos los empleados de Tech Solutions deben respetar las normas de seguridad." > normas.txt
+echo "Este es el informe del departamento desarrollo." > desarrollo/informe.txt
+echo "Este es el informe del departamento diseno." > diseno/informe.txt
+echo "Este es el informe del departamento administracion." > administracion/informe.txt
+echo "Este es el informe de la carpeta compartida." > compartido/informe.txt
+
+# --- Propietarios ---
+chown root:root /techsolutions normas.txt compartido compartido/informe.txt
+chown ana:desarrollo desarrollo desarrollo/informe.txt
+chown lucia:diseno diseno diseno/informe.txt
+chown marta:administracion administracion administracion/informe.txt
+
+# --- Permisos ---
+chmod 755 /techsolutions compartido
+chmod 770 desarrollo diseno administracion
+chmod 644 normas.txt compartido/informe.txt
+chmod 640 desarrollo/informe.txt diseno/informe.txt administracion/informe.txt
+
+ls -lR /techsolutions
+```
+
+### 9.6 Verificación
+
+Cada prueba se hace entrando como el usuario con `sudo su - usuario` (o con `sudo su - usuario -c "comando"`) y ejecutando el comando indicado.
+
+| Prueba | Comando | Resultado esperado |
+| :--- | :--- | :--- |
+| Ana accede a desarrollo | `cd /techsolutions/desarrollo` | Permitido |
+| Carlos crea un archivo en desarrollo | `touch /techsolutions/desarrollo/prueba.txt` | Permitido |
+| Lucia accede a desarrollo | `cd /techsolutions/desarrollo` | Denegado (`Permission denied`) |
+| Pablo accede a diseno | `cd /techsolutions/diseno` | Permitido |
+| Marta accede a administracion | `cd /techsolutions/administracion` | Permitido |
+| Carlos accede a administracion | `cd /techsolutions/administracion` | Denegado (770, no es de ese grupo) |
+| Lucia modifica normas.txt | `echo x >> /techsolutions/normas.txt` | Denegado (solo lectura) |
+
+### 9.7 Retos
+
+**Reto 1. Carlos colabora con diseño sin dejar desarrollo.** Se añade como grupo secundario. La opción `-a` es imprescindible: sin ella, `-G` sustituiría sus grupos actuales.
+
+```bash
+sudo usermod -aG diseno carlos
+id carlos    # debe mostrar desarrollo (principal) y diseno
+```
+
+**Reto 2. Empleados que modifican archivos usando `sudo`.** Con `sudo` el usuario actúa como root, y root ignora los permisos de archivo, por eso los empleados podían modificar ficheros. Los permisos por sí solos no lo evitan: hay que revisar y retirar el acceso a `sudo` a los empleados, y opcionalmente proteger los ficheros críticos.
+
+```bash
+# Revisar sudoers (siempre con visudo) y qué pueden hacer con sudo
+sudo visudo -c
+sudo cat /etc/sudoers
+sudo -l -U ana
+getent group sudo    # (en Red Hat/CentOS: getent group wheel)
+sudo grep -r "ana\|carlos\|lucia\|pablo\|marta" /etc/sudoers /etc/sudoers.d/
+
+# Quitar a los empleados del grupo sudo
+sudo gpasswd -d ana sudo
+sudo gpasswd -d carlos sudo
+sudo gpasswd -d lucia sudo
+sudo gpasswd -d pablo sudo
+sudo gpasswd -d marta sudo
+
+# Opcional: proteger normas.txt incluso frente a root (atributo inmutable)
+sudo chattr +i /techsolutions/normas.txt
+```
+
+**Reto 3. Desarrollo puede editar `informe.txt` (Ana o Carlos), solo ellos.** El fichero ya pertenece al grupo desarrollo. Basta con dar escritura al grupo y mantener al resto sin permisos.
+
+```bash
+sudo chmod 660 /techsolutions/desarrollo/informe.txt   # propietario y grupo: leer/escribir; resto: nada
+sudo chmod g+s /techsolutions/desarrollo               # opcional: lo nuevo hereda el grupo desarrollo
+ls -l /techsolutions/desarrollo/informe.txt            # -rw-rw---- ana desarrollo
+```
+
+### 9.8 Conclusión
+Con grupos por departamento, propietario igual al jefe y permisos 770/755/644/640 se cumplen todos los requisitos de acceso. Las incidencias se resuelven con grupos secundarios (`usermod -aG`), retirando los privilegios de `sudo` a los empleados y ajustando los permisos de grupo del informe de desarrollo, sin tocar la estructura de directorios.
