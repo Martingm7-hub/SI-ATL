@@ -15,7 +15,7 @@ Apuntes resumidos de comandos Linux, scripting en Bash, bucles/contadores, gesti
 8. [Día del examen: Git y Markdown](#8-día-del-examen-git-y-markdown)
 9. [Práctica Tech Solutions: usuarios, grupos y permisos](#9-práctica-tech-solutions-usuarios-grupos-y-permisos)
 10. [Examen 1.ª evaluación (3-dic-2026): así fue y cómo se resuelve](#10-examen-1ª-evaluación-3-dic-2026-así-fue-y-cómo-se-resuelve)
-11. [Plantillas extra para scripts](#11-plantillas-extra-para-scripts-por-si-el-examen-cambia)
+11. [Ejemplos de scripts](#11-ejemplos-de-scripts)
 
 ---
 
@@ -739,9 +739,9 @@ su - lucia -c "cat /srv/editorial/entregas/articulo.txt"
 
 ---
 
-## 11. Plantillas extra para scripts (por si el examen cambia)
+## 11. Ejemplos de scripts
 
-Todas con el mismo estilo sencillo: variables claras, comentarios y nada raro. Se cambian los nombres y ya está.
+Ejemplos sencillos de scripts con variables, comentarios y comprobaciones.
 
 ### 11.1 Esqueleto base (con las comprobaciones de siempre)
 ```bash
