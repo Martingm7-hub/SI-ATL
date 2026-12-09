@@ -1,6 +1,6 @@
-# 🐧 SI-DAM — Chuleta Rápida de Bash (Bloques 1–5)
+# 🐧 SI-DAM — Chuleta Rápida de Bash (Bloques 1–5 + Examen 1.ª evaluación)
 
-Apuntes resumidos de comandos Linux, scripting en Bash, bucles/contadores, gestión de usuarios/permisos, búsqueda de archivos y flujo de trabajo con Git.
+Apuntes resumidos de comandos Linux, scripting en Bash, bucles/contadores, gestión de usuarios/permisos, búsqueda de archivos, flujo de trabajo con Git y la resolución del examen de la 1.ª evaluación.
 
 ---
 
@@ -14,6 +14,7 @@ Apuntes resumidos de comandos Linux, scripting en Bash, bucles/contadores, gesti
 7. [Buscar, filtrar y tuberías (`|`)](#7-buscar-filtrar-y-tuberías-)
 8. [Día del examen: Git y Markdown](#8-día-del-examen-git-y-markdown)
 9. [Práctica Tech Solutions: usuarios, grupos y permisos](#9-práctica-tech-solutions-usuarios-grupos-y-permisos)
+10. [Examen 1.ª evaluación (3-dic-2026): así fue y cómo se resuelve](#10-examen-1ª-evaluación-3-dic-2026-así-fue-y-cómo-se-resuelve)
 
 ---
 
@@ -271,7 +272,9 @@ fi
 
 ## 8. Día del examen: Git y Markdown
 
-### Checklist rápido
+> 📌 El examen real (3-dic-2026) tuvo otra estructura (`examen_primer_trimestre/bloque_ii` y `bloque_iii`): mira la [sección 10](#10-examen-1ª-evaluación-3-dic-2026-así-fue-y-cómo-se-resuelve). Este checklist es de los escenarios de práctica.
+
+### Checklist rápido (escenarios de práctica)
 1. Ejecuta el script de inicialización (`./inicializar_escenario1.sh` o `2`).
 2. Crea la estructura exacta de golpe:
    ```bash
@@ -450,3 +453,316 @@ ls -l /techsolutions/desarrollo/informe.txt            # -rw-rw---- ana desarrol
 
 ### 9.8 Conclusión
 Con grupos por departamento, propietario igual al jefe y permisos 770/755/644/640 se cumplen todos los requisitos de acceso. Las incidencias se resuelven con grupos secundarios (`usermod -aG`), retirando los privilegios de `sudo` a los empleados y ajustando los permisos de grupo del informe de desarrollo, sin tocar la estructura de directorios.
+
+---
+
+## 10. Examen 1.ª evaluación (3-dic-2026): así fue y cómo se resuelve
+
+**Formato:** 2 h 30 min (11:30–14:00). Solo vale lo del repo de GitHub + `man`. La parte de ordenador es en **Killercoda** y se entrega en el repo dentro de `examen_primer_trimestre/`. Lo entregado tarde **no cuenta**.
+
+| Bloque | Qué es | Puntos | Dónde se entrega |
+|---|---|---|---|
+| I | Sistemas de numeración (en **papel**, se entrega antes de empezar el ordenador) | 2 | papel |
+| II | Bash básico y scripts (`preparar_entorno.sh` y `consultar_incidencias.sh`) | 4 | `examen_primer_trimestre/bloque_ii/` |
+| III | Permisos y usuarios (`configurar_servidor.sh` + `comprobaciones.md`) | 4 | `examen_primer_trimestre/bloque_iii/` |
+
+> Si aprobaste el parcial de bash del mes pasado, el bloque II se puede sustituir proporcionalmente (10 → 4 puntos, 7,5 → 3, 5 → 2). Si lo haces igualmente, **solo cuenta la nota nueva**.
+
+> ⚠️ **Fallos que vi en mi entrega y hay que evitar:** (1) la carpeta debe llamarse exactamente `examen_primer_trimestre` con `bloque_ii` y `bloque_iii` como **subcarpetas hermanas** (yo metí `bloque_iii` dentro de `bloque_ii`); (2) no uses `:` en nombres de archivo (`configurar:servidor.sh` ✗ → `configurar_servidor.sh` ✓); (3) copia el texto **exacto** del enunciado (`Revision del equipo 01`, con "equipo" en minúscula); (4) `registro.txt` va dentro de `temporal/`, no de `pendientes/`; (5) el script tiene que hacerlo **todo solo**, sin comandos manuales aparte; (6) cada script empieza con `#!/bin/bash`.
+
+---
+
+### 10.1 Bloque I — Sistemas de numeración (papel)
+
+**Métodos rápidos**
+
+| Conversión | Método |
+|---|---|
+| Decimal → binario | Dividir entre 2 y leer los restos **de abajo a arriba** |
+| Decimal → hex | Dividir entre 16 (restos 10-15 = A-F) y leer de abajo a arriba |
+| Octal/Hex → decimal | Multiplicar cada cifra por 8ⁿ o 16ⁿ y sumar |
+| Binario → decimal | Sumar las potencias de 2 donde hay un 1 (128 64 32 16 8 4 2 1) |
+| Binario → octal | Grupos de **3 bits** desde la derecha |
+| Binario → hex | Grupos de **4 bits** desde la derecha |
+| Hex u octal → binario | Cada cifra se convierte en 4 bits (hex) o 3 bits (octal) |
+
+**Tabla hex ↔ binario:** `0=0000 1=0001 2=0010 3=0011 4=0100 5=0101 6=0110 7=0111 8=1000 9=1001 A=1010 B=1011 C=1100 D=1101 E=1110 F=1111`
+
+**Ejercicios del examen resueltos**
+
+| Apartado | Conversión | Resultado |
+|---|---|---|
+| A | 173₁₀ → binario | `10101101` (128+32+8+4+1) |
+| B | 218₁₀ → hexadecimal | `DA` (218 = 13·16 + 10) |
+| C | 345₈ → decimal | `229` (3·64 + 4·8 + 5) |
+| D | 11010110₂ → decimal | `214` (128+64+16+4+2) |
+| E | 101101011₂ → octal | `553` (101 · 101 · 011) |
+| F | 110101101010₂ → hexadecimal | `D6A` (1101 · 0110 · 1010) |
+| G | 7B3₁₆ → binario | `011110110011` (0111 · 1011 · 0011) |
+| H | 647₈ → binario | `110100111` (110 · 100 · 111) |
+
+---
+
+### 10.2 Bloque II — Ejercicio 1: `preparar_entorno.sh`
+
+**Pide:** crear `~/mantenimiento/` con `pendientes/` (equipo01, 02, 03 `.txt`), `resueltas/`, `copias/` y `temporal/`; escribir el texto en cada archivo; copiar, mover, renombrar, crear `registro.txt` en `temporal/` y borrar `temporal/`; y al final mostrar el `ls` detallado de `pendientes`, el contenido de `equipo02.txt` (ya en `resueltas`) y el árbol de `mantenimiento`.
+
+```bash
+#!/bin/bash
+# preparar_entorno.sh
+
+# instalo tree por si no lo tengo
+apt install tree -y
+
+# me voy a mi carpeta personal y creo las carpetas
+cd ~
+mkdir mantenimiento
+cd mantenimiento
+mkdir pendientes
+mkdir resueltas
+mkdir copias
+mkdir temporal
+
+# creo los archivos con su texto (> la primera vez y >> para añadir mas lineas)
+cd pendientes
+echo "Revision del equipo 01" > equipo01.txt
+echo "ERROR de conexion" >> equipo01.txt
+echo "Pendiente de reparacion" >> equipo01.txt
+
+echo "Revision del equipo 02" > equipo02.txt
+echo "ERROR de almacenamiento" >> equipo02.txt
+echo "Incidencia solucionada" >> equipo02.txt
+
+echo "Revision del equipo 03" > equipo03.txt
+echo "Funcionamiento correcto" >> equipo03.txt
+
+# vuelvo a mantenimiento
+cd ..
+
+# copio equipo01 a copias
+cp pendientes/equipo01.txt copias
+
+# muevo equipo02 a resueltas
+mv pendientes/equipo02.txt resueltas
+
+# cambio el nombre de equipo03
+mv pendientes/equipo03.txt pendientes/equipo03_revisado.txt
+
+# creo registro.txt vacio en temporal
+touch temporal/registro.txt
+
+# borro temporal con todo lo que tiene dentro
+rm -r temporal
+
+# ahora lo que piden que se vea al final
+echo "--- Archivos de pendientes ---"
+ls -l pendientes
+
+echo "--- Contenido de equipo02.txt ---"
+cat resueltas/equipo02.txt
+
+echo "--- Estructura final ---"
+cd ~
+tree mantenimiento
+```
+
+**Cómo se lanza:**
+```bash
+nano preparar_entorno.sh     # pegar, Ctrl+O, Enter, Ctrl+X
+chmod +x preparar_entorno.sh
+./preparar_entorno.sh
+```
+> Si lo ejecutas dos veces, el `mkdir` falla porque ya existe: borra antes con `rm -r ~/mantenimiento`.
+
+---
+
+### 10.3 Bloque II — Ejercicio 2: `consultar_incidencias.sh`
+
+**Pide:** recibir **2 parámetros** (fichero y palabra). Comprobar que son exactamente 2 y que el primero es un fichero que existe (si no, error y `exit`). Si todo bien, mostrar: nombre del fichero, nº de líneas, primera línea, última línea, las líneas que tienen la palabra y cuántas son.
+
+```bash
+#!/bin/bash
+# consultar_incidencias.sh
+
+# compruebo que hay 2 parametros justos
+if [ $# -ne 2 ]; then
+    echo "Error: tienes que poner 2 parametros (fichero y palabra)"
+    exit 1
+fi
+
+# compruebo que el primer parametro es un fichero que existe
+if [ ! -f "$1" ]; then
+    echo "Error: $1 no es un fichero o no existe"
+    exit 1
+fi
+
+# si llega aqui es que esta todo bien
+echo "Nombre del fichero: $1"
+
+echo "Numero de lineas:"
+wc -l < "$1"
+
+echo "Primera linea:"
+head -n 1 "$1"
+
+echo "Ultima linea:"
+tail -n 1 "$1"
+
+echo "Lineas que tienen la palabra $2:"
+grep "$2" "$1"
+
+echo "Cuantas lineas tienen la palabra $2:"
+grep -c "$2" "$1"
+```
+
+**Pruebas (hacer las 4 y guardar captura/salida):**
+```bash
+./consultar_incidencias.sh                                  # sin parametros -> error
+./consultar_incidencias.sh equipo01.txt                     # 1 parametro -> error
+./consultar_incidencias.sh equipo01.txt ERROR otra          # 3 parametros -> error
+./consultar_incidencias.sh noexiste.txt ERROR               # fichero que no existe -> error
+./consultar_incidencias.sh ~/mantenimiento/copias/equipo01.txt ERROR   # todo bien
+```
+> `grep "$2"` distingue mayúsculas; si quieres que no, `grep -i`.
+> Truco de la tubería para el contador: `grep "$2" "$1" | wc -l` también vale.
+
+---
+
+### 10.4 Bloque III — `configurar_servidor.sh` (ejercicios 1, 2 y 3)
+
+**Datos del enunciado**
+
+| Usuario | Grupo principal | Shell inicial |
+|---|---|---|
+| lucia | redactores | /bin/bash |
+| marcos | redactores | /bin/bash |
+| nora | revisores | /bin/bash |
+| pablo | revisores | /bin/sh *(luego se cambia a /bin/bash)* |
+
+| Archivo o directorio | Propietario | Grupo | Permisos pedidos | Número |
+|---|---|---|---|---|
+| `/srv/editorial/` | root | root | dueño todo; grupo y resto listar y acceder (`r-x`) | **755** |
+| `borradores/` | lucia | redactores | dueño y grupo todo; resto nada | **770** |
+| `ideas.txt` | lucia | redactores | dueño y grupo leer/escribir; resto nada | **660** |
+| `entregas/` | marcos | revisores | dueño todo; grupo listar y acceder; resto nada | **750** |
+| `articulo.txt` | marcos | revisores | dueño leer/modificar; grupo solo leer; resto nada | **640** |
+| `normas.txt` | root | root | dueño leer/modificar; grupo y resto solo leer | **644** |
+
+```bash
+#!/bin/bash
+# configurar_servidor.sh
+# se ejecuta como root: bash configurar_servidor.sh
+
+# ==============================
+# EJERCICIO 1: grupos y usuarios
+# ==============================
+
+# creo los grupos
+groupadd redactores
+groupadd revisores
+
+# creo los usuarios (-m para que tengan su carpeta, -g grupo principal, -s shell)
+useradd -m -g redactores -s /bin/bash lucia
+useradd -m -g redactores -s /bin/bash marcos
+useradd -m -g revisores -s /bin/bash nora
+useradd -m -g revisores -s /bin/sh pablo
+
+# añado a nora al grupo redactores sin quitarle el suyo (con la -a !!)
+usermod -aG redactores nora
+
+# cambio la shell de pablo a bash
+usermod -s /bin/bash pablo
+
+# enseño la info para ver que esta bien
+echo "--- Usuarios ---"
+id lucia
+id marcos
+id nora
+id pablo
+grep -E "lucia|marcos|nora|pablo" /etc/passwd
+echo "--- Carpetas personales ---"
+ls /home
+
+# ==============================
+# EJERCICIO 2: carpetas y archivos
+# ==============================
+
+# creo las carpetas
+mkdir /srv/editorial
+mkdir /srv/editorial/borradores
+mkdir /srv/editorial/entregas
+
+# creo los archivos con una linea de texto cada uno
+echo "Aqui van las ideas para los articulos" > /srv/editorial/borradores/ideas.txt
+echo "Este es el articulo para entregar" > /srv/editorial/entregas/articulo.txt
+echo "Normas de la editorial: respetar los plazos" > /srv/editorial/normas.txt
+
+# pongo propietarios y grupos
+chown root:root /srv/editorial
+chown lucia:redactores /srv/editorial/borradores
+chown lucia:redactores /srv/editorial/borradores/ideas.txt
+chown marcos:revisores /srv/editorial/entregas
+chown marcos:revisores /srv/editorial/entregas/articulo.txt
+chown root:root /srv/editorial/normas.txt
+
+# ==============================
+# EJERCICIO 3: permisos
+# ==============================
+
+chmod 755 /srv/editorial
+chmod 770 /srv/editorial/borradores
+chmod 660 /srv/editorial/borradores/ideas.txt
+chmod 750 /srv/editorial/entregas
+chmod 640 /srv/editorial/entregas/articulo.txt
+chmod 644 /srv/editorial/normas.txt
+
+# miro como ha quedado todo
+ls -lR /srv/editorial
+```
+
+> Si el script se vuelve a lanzar, fallarán `groupadd`/`useradd`/`mkdir` porque ya existen. Para repetir pruebas en un entorno limpio: `userdel -r lucia` (y así con cada usuario), `groupdel redactores`, `rm -r /srv/editorial`.
+
+---
+
+### 10.5 Bloque III — Ejercicio 4: comprobaciones (`comprobaciones.md`)
+
+Se entra como cada usuario con `su - usuario -c "comando"` (o `su - usuario` y escribir el comando). Hay que documentar **comando + resultado + justificación**, con capturas.
+
+| Usuario | Operación | Comando | Resultado esperado | Justificación |
+|---|---|---|---|---|
+| lucia | Leer `articulo.txt` | `su - lucia -c "cat /srv/editorial/entregas/articulo.txt"` | ❌ **Permission denied** | Lucia no es de `revisores`, es "resto" y `entregas/` es 750 (resto sin permisos) |
+| marcos | Añadir línea a `articulo.txt` | `su - marcos -c "echo 'linea nueva' >> /srv/editorial/entregas/articulo.txt"` | ✅ Permitido | Marcos es el propietario y tiene `rw-` (640) |
+| nora | Añadir línea a `ideas.txt` | `su - nora -c "echo 'idea de nora' >> /srv/editorial/borradores/ideas.txt"` | ✅ Permitido | Nora está en `redactores` (secundario), el grupo tiene `rw-` en `ideas.txt` y `rwx` en `borradores/` |
+| pablo | Leer `articulo.txt` | `su - pablo -c "cat /srv/editorial/entregas/articulo.txt"` | ✅ Permitido | Pablo es de `revisores`: el grupo tiene `r-x` en `entregas/` y `r--` en el archivo |
+| pablo | Modificar `articulo.txt` | `su - pablo -c "echo 'cambio' >> /srv/editorial/entregas/articulo.txt"` | ❌ **Permission denied** | El grupo solo tiene lectura (`r--`), no escritura |
+| lucia | Leer `normas.txt` | `su - lucia -c "cat /srv/editorial/normas.txt"` | ✅ Permitido | `normas.txt` es 644: el resto puede leer |
+
+Plantilla de `comprobaciones.md`:
+
+````markdown
+# Comprobaciones - Bloque III
+
+## 1. lucia lee articulo.txt
+**Comando:**
+```bash
+su - lucia -c "cat /srv/editorial/entregas/articulo.txt"
+```
+**Resultado:** (pegar la salida real o captura)
+
+**Justificación:** Lucia no pertenece a revisores y entregas/ no deja pasar al resto.
+
+## 2. marcos añade una línea a articulo.txt
+...
+````
+> Truco: tras cada prueba de escritura, comprueba que de verdad se escribió con `cat /srv/editorial/.../archivo.txt`.
+
+---
+
+### 10.6 Checklist del examen real
+
+1. Crear en el repo: `mkdir -p examen_primer_trimestre/bloque_ii examen_primer_trimestre/bloque_iii`
+2. Bloque I en papel → entregarlo **antes** de empezar con el ordenador.
+3. Bloque II: crear los dos `.sh`, dar permisos con `chmod +x`, ejecutar y probar los casos válidos y los errores.
+4. Bloque III: crear `configurar_servidor.sh`, ejecutarlo con `bash` como root, hacer las 6 comprobaciones y guardar `comprobaciones.md` con capturas.
+5. `git add .` → `git commit -m "..."` → `git push` y **comprobar en GitHub** que está todo (capturas incluidas) **antes de las 14:00**.
+6. Haz push a mitad del examen también (por si Killercoda se cierra y pierdes todo).
