@@ -472,38 +472,7 @@ Con grupos por departamento, propietario igual al jefe y permisos 770/755/644/64
 
 ---
 
-### 10.1 Bloque I — Sistemas de numeración (papel)
-
-**Métodos rápidos**
-
-| Conversión | Método |
-|---|---|
-| Decimal → binario | Dividir entre 2 y leer los restos **de abajo a arriba** |
-| Decimal → hex | Dividir entre 16 (restos 10-15 = A-F) y leer de abajo a arriba |
-| Octal/Hex → decimal | Multiplicar cada cifra por 8ⁿ o 16ⁿ y sumar |
-| Binario → decimal | Sumar las potencias de 2 donde hay un 1 (128 64 32 16 8 4 2 1) |
-| Binario → octal | Grupos de **3 bits** desde la derecha |
-| Binario → hex | Grupos de **4 bits** desde la derecha |
-| Hex u octal → binario | Cada cifra se convierte en 4 bits (hex) o 3 bits (octal) |
-
-**Tabla hex ↔ binario:** `0=0000 1=0001 2=0010 3=0011 4=0100 5=0101 6=0110 7=0111 8=1000 9=1001 A=1010 B=1011 C=1100 D=1101 E=1110 F=1111`
-
-**Ejercicios del examen resueltos**
-
-| Apartado | Conversión | Resultado |
-|---|---|---|
-| A | 173₁₀ → binario | `10101101` (128+32+8+4+1) |
-| B | 218₁₀ → hexadecimal | `DA` (218 = 13·16 + 10) |
-| C | 345₈ → decimal | `229` (3·64 + 4·8 + 5) |
-| D | 11010110₂ → decimal | `214` (128+64+16+4+2) |
-| E | 101101011₂ → octal | `553` (101 · 101 · 011) |
-| F | 110101101010₂ → hexadecimal | `D6A` (1101 · 0110 · 1010) |
-| G | 7B3₁₆ → binario | `011110110011` (0111 · 1011 · 0011) |
-| H | 647₈ → binario | `110100111` (110 · 100 · 111) |
-
----
-
-### 10.2 Bloque II — Ejercicio 1: `preparar_entorno.sh`
+### 10.1 Bloque II — Ejercicio 1: `preparar_entorno.sh`
 
 **Pide:** crear `~/mantenimiento/` con `pendientes/` (equipo01, 02, 03 `.txt`), `resueltas/`, `copias/` y `temporal/`; escribir el texto en cada archivo; copiar, mover, renombrar, crear `registro.txt` en `temporal/` y borrar `temporal/`; y al final mostrar el `ls` detallado de `pendientes`, el contenido de `equipo02.txt` (ya en `resueltas`) y el árbol de `mantenimiento`.
 
@@ -576,7 +545,7 @@ chmod +x preparar_entorno.sh
 
 ---
 
-### 10.3 Bloque II — Ejercicio 2: `consultar_incidencias.sh`
+### 10.2 Bloque II — Ejercicio 2: `consultar_incidencias.sh`
 
 **Pide:** recibir **2 parámetros** (fichero y palabra). Comprobar que son exactamente 2 y que el primero es un fichero que existe (si no, error y `exit`). Si todo bien, mostrar: nombre del fichero, nº de líneas, primera línea, última línea, las líneas que tienen la palabra y cuántas son.
 
@@ -628,7 +597,7 @@ grep -c "$2" "$1"
 
 ---
 
-### 10.4 Bloque III — `configurar_servidor.sh` (ejercicios 1, 2 y 3)
+### 10.3 Bloque III — `configurar_servidor.sh` (ejercicios 1, 2 y 3)
 
 **Datos del enunciado**
 
@@ -724,7 +693,7 @@ ls -lR /srv/editorial
 
 ---
 
-### 10.5 Bloque III — Ejercicio 4: comprobaciones (`comprobaciones.md`)
+### 10.4 Bloque III — Ejercicio 4: comprobaciones (`comprobaciones.md`)
 
 Se entra como cada usuario con `su - usuario -c "comando"` (o `su - usuario` y escribir el comando). Hay que documentar **comando + resultado + justificación**, con capturas.
 
@@ -758,7 +727,7 @@ su - lucia -c "cat /srv/editorial/entregas/articulo.txt"
 
 ---
 
-### 10.6 Checklist del examen real
+### 10.5 Checklist del examen real
 
 1. Crear en el repo: `mkdir -p examen_primer_trimestre/bloque_ii examen_primer_trimestre/bloque_iii`
 2. Bloque I en papel → entregarlo **antes** de empezar con el ordenador.
