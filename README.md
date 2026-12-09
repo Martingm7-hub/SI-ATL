@@ -15,6 +15,7 @@ Apuntes resumidos de comandos Linux, scripting en Bash, bucles/contadores, gesti
 8. [Día del examen: Git y Markdown](#8-día-del-examen-git-y-markdown)
 9. [Práctica Tech Solutions: usuarios, grupos y permisos](#9-práctica-tech-solutions-usuarios-grupos-y-permisos)
 10. [Examen 1.ª evaluación (3-dic-2026): así fue y cómo se resuelve](#10-examen-1ª-evaluación-3-dic-2026-así-fue-y-cómo-se-resuelve)
+11. [Plantillas extra para scripts](#11-plantillas-extra-para-scripts-por-si-el-examen-cambia)
 
 ---
 
@@ -735,3 +736,298 @@ su - lucia -c "cat /srv/editorial/entregas/articulo.txt"
 4. Bloque III: crear `configurar_servidor.sh`, ejecutarlo con `bash` como root, hacer las 6 comprobaciones y guardar `comprobaciones.md` con capturas.
 5. `git add .` → `git commit -m "..."` → `git push` y **comprobar en GitHub** que está todo (capturas incluidas) **antes de las 14:00**.
 6. Haz push a mitad del examen también (por si Killercoda se cierra y pierdes todo).
+
+---
+
+## 11. Plantillas extra para scripts (por si el examen cambia)
+
+Todas con el mismo estilo sencillo: variables claras, comentarios y nada raro. Se cambian los nombres y ya está.
+
+### 11.1 Esqueleto base (con las comprobaciones de siempre)
+```bash
+#!/bin/bash
+# script con parametros
+
+# miro que haya los parametros que piden (cambiar el 2 por los que sean)
+if [ $# -ne 2 ]; then
+    echo "Error: tienes que poner 2 parametros"
+    exit 1
+fi
+
+# miro si es un fichero / carpeta (-f fichero, -d carpeta)
+if [ ! -f "$1" ]; then
+    echo "Error: $1 no es un fichero"
+    exit 1
+fi
+if [ ! -d "$2" ]; then
+    echo "Error: $2 no es una carpeta"
+    exit 1
+fi
+
+echo "Todo bien"
+```
+
+### 11.2 Mostrar informacion de un fichero
+```bash
+#!/bin/bash
+fichero=$1
+
+echo "Nombre: $fichero"
+echo "Lineas:"
+wc -l < "$fichero"
+echo "Palabras:"
+wc -w < "$fichero"
+echo "Caracteres:"
+wc -c < "$fichero"
+echo "Permisos y dueño:"
+ls -l "$fichero"
+echo "Las 3 primeras lineas:"
+head -n 3 "$fichero"
+echo "Las 3 ultimas lineas:"
+tail -n 3 "$fichero"
+```
+
+### 11.3 Contar cosas de una carpeta (con bucle for)
+```bash
+#!/bin/bash
+carpeta=$1
+archivos=0
+carpetas=0
+
+for cosa in "$carpeta"/*; do
+    if [ -f "$cosa" ]; then
+        archivos=$((archivos + 1))
+    elif [ -d "$cosa" ]; then
+        carpetas=$((carpetas + 1))
+    fi
+done
+
+echo "Archivos: $archivos"
+echo "Carpetas: $carpetas"
+```
+
+### 11.4 Buscar archivos
+```bash
+#!/bin/bash
+# $1 = carpeta donde buscar, $2 = extension (ej: txt)
+echo "Archivos .$2 en $1:"
+find "$1" -type f -name "*.$2"
+
+echo "Cuantos hay:"
+find "$1" -type f -name "*.$2" | wc -l
+
+echo "Carpetas que hay:"
+find "$1" -type d
+```
+
+### 11.5 Hacer copia de seguridad con la fecha
+```bash
+#!/bin/bash
+# $1 = carpeta que quiero copiar
+fecha=$(date +%Y-%m-%d)
+
+mkdir -p ~/copias_seguridad
+cp -r "$1" ~/copias_seguridad/copia_$fecha
+
+echo "Copia hecha en ~/copias_seguridad/copia_$fecha"
+ls ~/copias_seguridad
+```
+
+### 11.6 Comparar y decidir (if / elif / else)
+```bash
+#!/bin/bash
+# $1 y $2 son numeros
+if [ "$1" -gt "$2" ]; then
+    echo "$1 es mayor que $2"
+elif [ "$1" -lt "$2" ]; then
+    echo "$1 es menor que $2"
+else
+    echo "Son iguales"
+fi
+
+# par o impar
+resto=$(($1 % 2))
+if [ $resto -eq 0 ]; then
+    echo "$1 es par"
+else
+    echo "$1 es impar"
+fi
+```
+
+### 11.7 Pedir datos al usuario (read) y menu (case)
+```bash
+#!/bin/bash
+echo "Dime tu nombre:"
+read nombre
+echo "Hola $nombre"
+
+echo "Elige: 1) fecha  2) quien soy  3) archivos"
+read opcion
+case $opcion in
+    1) date ;;
+    2) whoami ;;
+    3) ls -l ;;
+    *) echo "Opcion no valida" ;;
+esac
+```
+
+### 11.8 Leer un fichero linea a linea y bucles con numeros
+```bash
+#!/bin/bash
+# recorrer un fichero linea a linea
+n=0
+while read linea; do
+    n=$((n + 1))
+    echo "Linea $n: $linea"
+done < "$1"
+
+# contar del 1 al 5
+for i in 1 2 3 4 5; do
+    echo "Numero $i"
+done
+
+# contar con while
+i=1
+while [ $i -le 5 ]; do
+    echo "Vuelta $i"
+    i=$((i + 1))
+done
+```
+
+### 11.9 Crear usuarios y grupos desde un script (variantes)
+```bash
+#!/bin/bash
+# se ejecuta como root
+
+# grupos
+groupadd ventas
+groupadd soporte
+
+# usuario con home, grupo principal y shell
+useradd -m -g ventas -s /bin/bash juan
+
+# usuario con grupo principal y un grupo secundario a la vez
+useradd -m -g ventas -G soporte -s /bin/bash maria
+
+# añadir un usuario a otro grupo SIN quitarle los que tiene (la -a !!)
+usermod -aG soporte juan
+
+# cambiar el grupo principal / la shell / el nombre
+usermod -g soporte juan
+usermod -s /bin/sh juan
+usermod -l juan2 juan
+
+# poner contraseña sin que pregunte (usuario:contraseña)
+echo "juan2:1234" | chpasswd
+
+# bloquear / desbloquear usuario
+passwd -l juan2
+passwd -u juan2
+
+# comprobar
+id juan2
+groups maria
+grep "maria" /etc/passwd
+grep "soporte" /etc/group
+```
+
+### 11.10 Borrar usuarios y grupos (para limpiar y repetir)
+```bash
+#!/bin/bash
+userdel -r juan2        # borra usuario y su carpeta
+userdel -r maria
+groupdel ventas
+groupdel soporte        # falla si es grupo principal de alguien
+```
+
+### 11.11 Carpetas, archivos y permisos (variantes)
+```bash
+#!/bin/bash
+# crear varias carpetas de golpe (con las de dentro)
+mkdir -p /srv/proyecto/{docs,codigo,backup}
+
+# crear archivos con texto
+echo "hola" > /srv/proyecto/docs/leeme.txt
+touch /srv/proyecto/codigo/main.txt
+
+# dueño y grupo (-R para todo lo de dentro)
+chown ana:ventas /srv/proyecto/docs
+chown -R ana:ventas /srv/proyecto/codigo
+chgrp soporte /srv/proyecto/backup
+
+# permisos en numero
+chmod 755 /srv/proyecto
+chmod 770 /srv/proyecto/docs
+chmod 640 /srv/proyecto/docs/leeme.txt
+
+# permisos con letras (u=dueño g=grupo o=resto a=todos)
+chmod u+x script.sh
+chmod g-w fichero.txt
+chmod o-rwx fichero.txt
+chmod u=rwx,g=rx,o= carpeta
+chmod -R 750 /srv/proyecto/codigo
+
+# la carpeta guarda el grupo en lo que se cree dentro
+chmod g+s /srv/proyecto/codigo
+
+# solo el dueño puede borrar sus archivos dentro de la carpeta
+chmod +t /srv/proyecto/backup
+
+ls -lR /srv/proyecto
+```
+
+### 11.12 Tabla de permisos rapida
+| Quiero... | Número |
+|---|---|
+| Dueño todo, el resto lee y entra | `755` |
+| Dueño y grupo todo, resto nada | `770` |
+| Dueño todo, grupo lee y entra, resto nada | `750` |
+| Dueño lee/escribe, grupo lee, resto nada | `640` |
+| Dueño y grupo leen/escriben, resto nada | `660` |
+| Todos leen, solo dueño escribe | `644` |
+| Solo el dueño (todo) | `700` |
+| Solo el dueño (lee/escribe) | `600` |
+
+Carpeta: `r` = ver lo que hay dentro · `w` = crear/borrar dentro · `x` = poder entrar (`cd`). Sin `x` no entras aunque tengas `r`.
+
+### 11.13 Probar como otro usuario
+```bash
+# un comando como ese usuario
+su - lucia -c "cat /srv/editorial/normas.txt"
+su - lucia -c "echo hola >> /srv/editorial/normas.txt"
+
+# entrar como el usuario (y salir con exit)
+su - lucia
+whoami
+exit
+
+# ver el codigo de salida del ultimo comando (0 = bien, otro = fallo)
+echo $?
+```
+
+### 11.14 Filtrar texto con tuberias
+```bash
+grep "ERROR" fichero.txt                    # lineas con ERROR
+grep -i "error" fichero.txt                 # sin mirar mayusculas
+grep -c "ERROR" fichero.txt                 # cuantas lineas
+grep -v "ERROR" fichero.txt                 # las que NO lo tienen
+grep -n "ERROR" fichero.txt                 # con el numero de linea
+grep -r "ERROR" carpeta                     # en todos los archivos de la carpeta
+sort fichero.txt                            # ordenar
+sort fichero.txt | uniq                     # ordenar y quitar repetidas
+cut -d: -f1 /etc/passwd                     # primera columna (separador :)
+ls -l | wc -l                               # contar lo que hay en la carpeta
+cat fichero.txt | head -n 2 | tail -n 1     # solo la linea 2
+```
+
+### 11.15 Comprimir, procesos y disco
+```bash
+tar -cvf copia.tar carpeta/        # empaquetar
+tar -czvf copia.tar.gz carpeta/    # empaquetar y comprimir
+tar -xvf copia.tar                 # desempaquetar
+df -h                              # espacio en disco
+du -sh carpeta                     # lo que ocupa una carpeta
+ps aux | grep nombre               # buscar un proceso
+date                               # fecha y hora
+hostname                           # nombre del equipo
+```
